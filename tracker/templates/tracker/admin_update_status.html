@@ -1,0 +1,58 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Update Parcel Status - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout" id="admin-update-dashboard">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-title">Admin Panel</div>
+        <ul class="sidebar-nav">
+            <li><a href="{% url 'admin_dashboard' %}">📋 All Parcels</a></li>
+            <li><a href="{% url 'track_parcel' %}">🔍 Track System</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="dashboard-content">
+        <div class="dashboard-header" style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; font-weight: 800; color: var(--secondary);">Update Parcel Status</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Modify status checkpoints and add location logs for package tracking history.</p>
+        </div>
+
+        <div class="form-card" style="margin: 0; max-width: 600px;" id="update-status-card">
+            <div style="border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">Parcel Tracking ID</span>
+                <h3 style="font-family: monospace; font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-top: 0.25rem;">{{ parcel.tracking_id }}</h3>
+            </div>
+
+            <form method="POST" action="{% url 'admin_update_status' parcel.id %}" id="update-status-form">
+                {% csrf_token %}
+
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {% if field.name == 'status' %}
+                            New Parcel Status
+                        {% elif field.name == 'location' %}
+                            Current Transit Location (Sorting Hub, Facility, City etc.)
+                        {% else %}
+                            {{ field.label }}
+                        {% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem;">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 2; padding: 0.85rem; font-size: 1rem; border-radius: 8px;" id="btn-save-status">Update Checkpoint</button>
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="flex: 1; padding: 0.85rem; font-size: 1rem; text-align: center; border-radius: 8px;" id="btn-cancel-update">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

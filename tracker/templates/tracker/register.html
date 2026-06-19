@@ -1,0 +1,39 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Register Account - CourierFlow{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card" id="register-card" style="max-width: 550px;">
+        <h2 class="form-title">Create Account</h2>
+        
+        <form method="POST" action="{% url 'register' %}" id="register-form">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: 0.25rem;">
+                        {{ field.errors.0 }}
+                    </span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <!-- Explicit Confirm Password Field from the Form definition -->
+            <div class="form-group">
+                <label for="id_confirm_password">Confirm Password</label>
+                <input type="password" name="confirm_password" id="id_confirm_password" class="form-control" placeholder="Confirm your password" required>
+            </div>
+            
+            <button type="submit" class="btn-primary" id="register-submit-btn">Register</button>
+        </form>
+        
+        <div class="form-footer">
+            <p>Already have an account? <a href="{% url 'login' %}" id="login-link">Sign In</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

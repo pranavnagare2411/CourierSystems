@@ -1,0 +1,33 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Welcome to CourierFlow - Track & Manage Parcels{% endblock %}
+
+{% block content %}
+<section class="hero" id="home-hero">
+    <h1 class="hero-title">Seamless <span>Parcel Tracking</span> & Logistics</h1>
+    <p class="hero-subtitle">Get real-time updates on your shipments. Book couriers with ease, and manage all your parcels from a single intuitive dashboard.</p>
+    
+    <!-- Track Parcel Search Widget -->
+    <form method="GET" action="{% url 'home' %}" class="search-container" id="home-search-form">
+        <input type="text" name="tracking_id" class="search-input" placeholder="Enter your 12-digit Tracking ID (e.g., TRK123456789)..." required id="search-tracking-id-input">
+        <button type="submit" class="search-btn" id="search-submit-btn">Track Parcel</button>
+    </form>
+</section>
+
+<div class="container" style="text-align: center; padding-top: 0; margin-top: -2rem;">
+    <div class="stats-grid" style="max-width: 900px; margin: 0 auto;">
+        <div class="stat-card total" style="align-items: center; text-align: center;">
+            <div class="stat-value" style="font-size: 1.75rem; color: var(--primary);">⚡ Fast Booking</div>
+            <div class="stat-desc">Register and book your parcel in under 2 minutes.</div>
+        </div>
+        <div class="stat-card transit" style="align-items: center; text-align: center;">
+            <div class="stat-value" style="font-size: 1.75rem; color: var(--accent);">📍 Real-time Tracking</div>
+            <div class="stat-desc">Always know where your shipments are with instant timeline updates.</div>
+        </div>
+        <div class="stat-card delivered" style="align-items: center; text-align: center;">
+            <div class="stat-value" style="font-size: 1.75rem; color: var(--success);">🔒 Secure Delivery</div>
+            <div class="stat-desc">Your package is handled with utmost security and care.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

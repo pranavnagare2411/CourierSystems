@@ -1,0 +1,33 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Login - CourierFlow{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card" id="login-card">
+        <h2 class="form-title">Account Login</h2>
+        
+        <form method="POST" action="{% url 'login' %}" id="login-form">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem; display: block; margin-top: 0.25rem;">
+                        {{ field.errors.0 }}
+                    </span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn-primary" id="login-submit-btn">Login</button>
+        </form>
+        
+        <div class="form-footer">
+            <p>New to CourierFlow? <a href="{% url 'register' %}" id="register-link">Create an account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

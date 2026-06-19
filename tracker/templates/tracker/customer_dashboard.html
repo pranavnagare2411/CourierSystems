@@ -1,0 +1,113 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Customer Dashboard - CourierFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout" id="customer-dashboard">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-title">Customer Panel</div>
+        <ul class="sidebar-nav">
+            <li><a href="{% url 'customer_dashboard' %}" class="active">📊 Overview</a></li>
+            <li><a href="{% url 'book_courier' %}">📦 Book Courier</a></li>
+            <li><a href="{% url 'track_parcel' %}">🔍 Track Parcel</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="dashboard-content">
+        <div class="dashboard-header" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="font-size: 2rem; font-weight: 800; color: var(--secondary);">Welcome, {{ user.name }}</h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Manage and monitor your booked shipments.</p>
+            </div>
+            <a href="{% url 'book_courier' %}" class="btn btn-success" style="padding: 0.75rem 1.5rem; border-radius: 8px;">➕ Book New Courier</a>
+        </div>
+
+        <!-- Metrics Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card total" id="stat-total">
+                <span class="stat-title">Total Bookings</span>
+                <span class="stat-value">{{ total_parcels }}</span>
+                <span class="stat-desc">Lifetime couriers booked</span>
+            </div>
+            <div class="stat-card pending" id="stat-pending">
+                <span class="stat-title">Booked (Pending)</span>
+                <span class="stat-value">{{ pending_count }}</span>
+                <span class="stat-desc">Awaiting dispatch</span>
+            </div>
+            <div class="stat-card transit" id="stat-transit">
+                <span class="stat-title">In Transit / Dispatched</span>
+                <span class="stat-value">{{ in_transit_count }}</span>
+                <span class="stat-desc">On their way to destination</span>
+            </div>
+            <div class="stat-card delivered" id="stat-delivered">
+                <span class="stat-title">Delivered</span>
+                <span class="stat-value">{{ delivered_count }}</span>
+                <span class="stat-desc">Successfully completed</span>
+            </div>
+        </div>
+
+        <!-- Booked Parcels Table -->
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--secondary); margin-top: 2rem;">My Shipments</h2>
+        
+        <div class="table-container">
+            {% if parcels %}
+            <table id="customer-parcels-table">
+                <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Sender Details</th>
+                        <th>Receiver Details</th>
+                        <th>Weight (kg)</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Booking Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for parcel in parcels %}
+                    <tr id="parcel-row-{{ parcel.id }}">
+                        <td style="font-family: monospace; font-weight: 700; color: var(--primary);">{{ parcel.tracking_id }}</td>
+                        <td>
+                            <strong style="display: block;">{{ parcel.sender_name }}</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">{{ parcel.sender_address }}</span>
+                        </td>
+                        <td>
+                            <strong style="display: block;">{{ parcel.receiver_name }}</strong>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">{{ parcel.receiver_address }}</span>
+                        </td>
+                        <td>{{ parcel.weight }} kg</td>
+                        <td>{{ parcel.get_courier_type_display }}</td>
+                        <td>
+                            {% if parcel.status == 'Booked' %}
+                                <span class="badge booked">Booked</span>
+                            {% elif parcel.status == 'Dispatched' %}
+                                <span class="badge dispatched">Dispatched</span>
+                            {% elif parcel.status == 'In Transit' %}
+                                <span class="badge transit">In Transit</span>
+                            {% elif parcel.status == 'Delivered' %}
+                                <span class="badge delivered">Delivered</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 0.85rem; color: var(--text-muted);">{{ parcel.booking_date|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <a href="{% url 'track_parcel_id' tracking_id=parcel.tracking_id %}" class="btn btn-outline btn-sm" id="btn-track-{{ parcel.tracking_id }}">📍 Track</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="padding: 3rem; text-align: center; color: var(--text-muted);" id="empty-dashboard-state">
+                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📦</span>
+                <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--secondary); margin-bottom: 0.5rem;">No parcels booked yet</h3>
+                <p style="margin-bottom: 1.5rem;">You haven't booked any courier services yet. Ready to send something?</p>
+                <a href="{% url 'book_courier' %}" class="btn btn-primary" style="display: inline-flex; width: auto; padding: 0.75rem 1.5rem;">Book Your First Courier</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

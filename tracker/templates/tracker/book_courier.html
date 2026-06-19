@@ -1,0 +1,83 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Book Courier - CourierFlow{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout" id="book-courier-dashboard">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-title">Customer Panel</div>
+        <ul class="sidebar-nav">
+            <li><a href="{% url 'customer_dashboard' %}">📊 Overview</a></li>
+            <li><a href="{% url 'book_courier' %}" class="active">📦 Book Courier</a></li>
+            <li><a href="{% url 'track_parcel' %}">🔍 Track Parcel</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="dashboard-content">
+        <div class="dashboard-header" style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; font-weight: 800; color: var(--secondary);">Book a New Courier</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Enter sender, receiver, and parcel specifications to schedule a courier pickup.</p>
+        </div>
+
+        <div class="form-card" style="margin: 0; max-width: 700px;">
+            <form method="POST" action="{% url 'book_courier' %}" id="book-courier-form">
+                {% csrf_token %}
+
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; margin-bottom: 1rem;">1. Sender Details</h3>
+                <div class="form-group">
+                    <label for="id_sender_name">Sender Full Name</label>
+                    {{ form.sender_name }}
+                    {% if form.sender_name.errors %}
+                        <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem;">{{ form.sender_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_sender_address">Sender Address</label>
+                    {{ form.sender_address }}
+                    {% if form.sender_address.errors %}
+                        <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem;">{{ form.sender_address.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; margin-top: 2rem; margin-bottom: 1rem;">2. Receiver Details</h3>
+                <div class="form-group">
+                    <label for="id_receiver_name">Receiver Full Name</label>
+                    {{ form.receiver_name }}
+                    {% if form.receiver_name.errors %}
+                        <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem;">{{ form.receiver_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_receiver_address">Receiver Address</label>
+                    {{ form.receiver_address }}
+                    {% if form.receiver_address.errors %}
+                        <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem;">{{ form.receiver_address.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; margin-top: 2rem; margin-bottom: 1rem;">3. Courier Specifications</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="id_weight">Weight (kg)</label>
+                        {{ form.weight }}
+                        {% if form.weight.errors %}
+                            <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem;">{{ form.weight.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_courier_type">Courier Delivery Type</label>
+                        {{ form.courier_type }}
+                        {% if form.courier_type.errors %}
+                            <span class="error-feedback" style="color: var(--danger); font-size: 0.8rem;">{{ form.courier_type.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="margin-top: 2rem;" id="book-courier-submit-btn">Confirm and Book Courier</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

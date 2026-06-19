@@ -1,0 +1,119 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Track Parcel - CourierFlow{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <h1 style="font-size: 2.25rem; font-weight: 900; color: var(--secondary); text-align: center; margin-bottom: 2rem;">Track Your Parcel</h1>
+
+    <!-- Search Input Form -->
+    <div style="margin-bottom: 3rem; display: flex; justify-content: center;">
+        <form method="GET" action="{% url 'track_parcel' %}" class="search-container" id="tracking-search-form">
+            <input type="text" name="tracking_id" class="search-input" placeholder="Enter Tracking ID (e.g. TRK123456789)..." value="{{ search_query|default:'' }}" required id="track-input-id">
+            <button type="submit" class="search-btn" id="track-btn">Search</button>
+        </form>
+    </div>
+
+    {% if parcel %}
+    <!-- Parcel Basic Details Card -->
+    <div class="detail-card" id="tracking-details-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+            <div>
+                <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">Tracking Number</span>
+                <h2 style="font-family: monospace; font-size: 1.75rem; font-weight: 800; color: var(--primary); margin-top: 0.25rem;">{{ parcel.tracking_id }}</h2>
+            </div>
+            <div>
+                {% if parcel.status == 'Booked' %}
+                    <span class="badge booked" style="font-size: 0.9rem; padding: 0.5rem 1rem;">Booked</span>
+                {% elif parcel.status == 'Dispatched' %}
+                    <span class="badge dispatched" style="font-size: 0.9rem; padding: 0.5rem 1rem;">Dispatched</span>
+                {% elif parcel.status == 'In Transit' %}
+                    <span class="badge transit" style="font-size: 0.9rem; padding: 0.5rem 1rem;">In Transit</span>
+                {% elif parcel.status == 'Delivered' %}
+                    <span class="badge delivered" style="font-size: 0.9rem; padding: 0.5rem 1rem;">Delivered</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <div>
+                <div class="detail-section">
+                    <div class="detail-title">Sender Details</div>
+                    <div class="detail-value">{{ parcel.sender_name }}</div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">{{ parcel.sender_address }}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">Receiver Details</div>
+                    <div class="detail-value">{{ parcel.receiver_name }}</div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">{{ parcel.receiver_address }}</div>
+                </div>
+            </div>
+            <div>
+                <div class="detail-section">
+                    <div class="detail-title">Weight</div>
+                    <div class="detail-value">{{ parcel.weight }} kg</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">Courier Service</div>
+                    <div class="detail-value">{{ parcel.get_courier_type_display }}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-title">Date Booked</div>
+                    <div class="detail-value">{{ parcel.booking_date|date:"Y-m-d H:i" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visual Tracking Progress Steps -->
+    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--secondary); margin-top: 3rem;">Status Tracker</h3>
+    <div class="track-progress" id="track-progress-timeline">
+        <div class="progress-line-active" id="progress-line-fill"></div>
+        <div class="progress-step {% if parcel.status == 'Booked' %}active{% elif parcel.status == 'Dispatched' or parcel.status == 'In Transit' or parcel.status == 'Delivered' %}completed{% endif %}">
+            <div class="step-icon">1</div>
+            <div class="step-label">Booked</div>
+        </div>
+        <div class="progress-step {% if parcel.status == 'Dispatched' %}active{% elif parcel.status == 'In Transit' or parcel.status == 'Delivered' %}completed{% endif %}">
+            <div class="step-icon">2</div>
+            <div class="step-label">Dispatched</div>
+        </div>
+        <div class="progress-step {% if parcel.status == 'In Transit' %}active{% elif parcel.status == 'Delivered' %}completed{% endif %}">
+            <div class="step-icon">3</div>
+            <div class="step-label">In Transit</div>
+        </div>
+        <div class="progress-step {% if parcel.status == 'Delivered' %}active{% endif %}">
+            <div class="step-icon">4</div>
+            <div class="step-label">Delivered</div>
+        </div>
+    </div>
+
+    <!-- Detailed Tracking History Logs -->
+    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--secondary); margin-top: 3rem;">Tracking History Logs</h3>
+    <div class="history-timeline" id="tracking-logs-list">
+        {% for log in history %}
+        <div class="timeline-item" id="log-item-{{ log.id }}">
+            <div class="timeline-header">
+                <span class="timeline-status">{{ log.status }}</span>
+                <span class="timeline-date">{{ log.updated_at|date:"Y-m-d H:i" }}</span>
+            </div>
+            <div class="timeline-location">📍 Location: {{ log.location }}</div>
+        </div>
+        {% empty %}
+        <p style="color: var(--text-muted);">No tracking logs available.</p>
+        {% endfor %}
+    </div>
+
+    {% elif search_query %}
+    <div style="text-align: center; padding: 4rem 1rem; color: var(--text-muted);" id="not-found-state">
+        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">🔍</span>
+        <h3 style="font-size: 1.25rem; font-weight: 600; color: var(--secondary); margin-bottom: 0.5rem;">Parcel Not Found</h3>
+        <p>We couldn't find a parcel matching tracking ID "<strong>{{ search_query }}</strong>". Please double check your input and try again.</p>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 1rem; color: var(--text-muted);" id="default-tracking-state">
+        <span style="font-size: 3.5rem; display: block; margin-bottom: 1rem; opacity: 0.5;">📦</span>
+        <p>Enter a tracking ID in the search box above to view detailed location history and shipping progress.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
